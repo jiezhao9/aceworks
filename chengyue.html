@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>回款管家</title>
+<style>
+:root{--ink:#19233d;--muted:#78839a;--border:#e7eaf2;--purple:#6052df;--tint:#f2f0ff;--green:#079978;--red:#e45259;--orange:#d78a18;--bg:#f6f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;outline-offset:3px}
+button{cursor:pointer;border:0;background:none;padding:0;transition:background .15s,color .15s;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+svg{vertical-align:middle;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:25px;letter-spacing:.3px}h2{font-size:17px}h3{font-size:15px}
+small,.sub{font-size:12px;color:var(--muted);font-weight:400}
+.flex,.btn,.mark,.brand,nav,.nav,.field,.avatar,.tag,.tools,.icon,.account{display:flex;align-items:center}
+.flex{gap:9px}.between{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--border)}
+.wrap{width:min(93%,1580px);margin:auto}
+.nav{height:68px;gap:clamp(30px,5vw,80px)}
+.brand{font-weight:750;letter-spacing:.5px;font-size:20px;gap:10px;white-space:nowrap}
+.mark{border-radius:11px;width:35px;height:35px;background:linear-gradient(135deg,#8474ff,#4c3acc);justify-content:center;box-shadow:0 3px 6px #5541cc25;color:white}
+nav{height:100%;gap:26px}
+nav button{height:100%;padding:0 9px;font-size:15px;display:flex;gap:8px;align-items:center;position:relative;color:#67718a}
+nav .active{color:var(--purple);font-weight:600}
+nav .active:after{content:"";position:absolute;bottom:-1px;height:3px;background:var(--purple);border-radius:4px 4px 0 0;left:0;right:0}
+.account{margin-left:auto;gap:17px;min-width:0}
+.account .email{max-width:19vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.btn,.field{border:1px solid #dfe3ec;border-radius:8px;height:38px;padding:0 14px;background:white;justify-content:center;gap:7px;font-weight:500}
+.btn:hover,.icon:hover{background:#f5f5fd;color:var(--purple)}
+.primary{background:var(--purple);color:white;box-shadow:0 2px 4px #5341c921;border-color:transparent}
+.primary:hover{background:#5142cb;color:white}
+.minor{background:var(--tint);color:var(--purple);border-color:transparent}
+.icon{color:var(--muted);width:32px;height:32px;border-radius:7px;justify-content:center}
+.link,.active,nav button:hover{color:var(--purple)}.link:hover{text-decoration:underline}
+.red{color:var(--red)}.green{color:var(--green)}.muted{color:var(--muted)}.orange{color:var(--orange)}
+.demo{font-size:13px;color:#747c90;gap:7px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.tools{justify-content:space-between;gap:12px;padding:29px 0 22px}
+.controls{gap:13px}
+.month{position:relative;font-weight:500;font-size:14px;gap:10px;cursor:pointer;overflow:hidden;min-width:150px}
+.month input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.month input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.month:focus-within{outline:2px solid #adabef}
+.month.fallback input{display:none}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.panel,.metric{background:white;border-radius:14px;box-shadow:0 2px 6px #18265004;border:1px solid var(--border);min-width:0}
+.metric{position:relative;padding:19px 21px;overflow:hidden}
+.metric .symbol{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--hue);background:var(--wash)}
+.metric .label{color:#58637c;font-size:14px;font-weight:500}
+.money{font-family:"Inter","SF Pro Text","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.05px;white-space:nowrap}
+.total{font-size:clamp(22px,2.03vw,32px);font-weight:650;letter-spacing:-.6px;line-height:1.25;margin:14px 0 7px;display:inline-block;position:relative;z-index:1}
+.total span{font-size:.72em;margin-right:3px}
+.spark{position:absolute;width:32%;right:5%;bottom:14%;height:39%;max-width:135px}
+.metric.long .spark{display:none}.metric.long .total{font-size:clamp(17px,1.65vw,27px)}
+.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(395px,1fr);gap:20px;align-items:start}
+.panel{overflow:hidden}
+.head{padding:19px 22px;min-height:78px;gap:12px}
+.count{font-size:12px;background:#f1f3f8;color:#6d768c;border-radius:6px;padding:1px 7px;font-weight:500}
+.search{height:33px;padding:0 10px;border-radius:8px;color:#929aae;width:164px;gap:6px}
+.search input{border:none;outline:none;width:100%;background:none;color:var(--ink);font-size:13px;min-width:0;padding:0}
+.search:focus-within,.control:focus{border-color:#978bff;box-shadow:0 0 0 3px #7056ef12;outline:none}
+input::placeholder,textarea::placeholder{color:#9da5b6}
+.scroll{overflow:auto}
+table{width:100%;border-spacing:0;text-align:left;white-space:nowrap}
+th,td{text-align:right;padding:0 13px;border-bottom:1px solid #edf0f6;height:62px}
+th{height:43px;background:#f8f9fc;color:#798399;font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:22px}th:last-child,td:last-child{padding-right:22px}
+tbody tr:last-child td{border:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:#fafaff}
+tbody tr.selected{background:#f3f2ff}tr.selected td:first-child{box-shadow:inset 3px 0 var(--purple)}
+tr.selected .client{color:var(--purple);font-weight:600}
+.client{display:flex;align-items:center;text-align:left;font-weight:500;gap:11px;white-space:normal}
+.client span.name{max-width:156px;overflow-wrap:anywhere;line-height:1.4}
+.avatar{justify-content:center;width:33px;height:33px;border-radius:10px;font-size:15px;flex-shrink:0;font-weight:600}
+.lg{width:42px;height:42px;font-size:19px;border-radius:12px}
+.sort{font-size:11px;color:#a4abbb;display:inline-block;margin-left:3px}
+th button:hover,.sorted{color:var(--purple)}
+.foot{padding:15px 22px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.detailtop{padding:15px 22px;gap:13px}
+.detailtop h2{overflow-wrap:anywhere}.detailtop .sub{margin-top:3px}
+.detailtop .icon{margin-left:auto;flex-shrink:0}
+.ledgerhead,.pair{display:grid;grid-template-columns:1fr 1fr}
+.ledgerhead{background:#f8f9fc;height:43px;color:#647089;font-size:13px;font-weight:500}
+.ledgerhead>div{padding:0 21px}
+.period{background:#f6f7fa;border-radius:6px;display:flex;align-items:center;gap:6px;color:#636e86;font-size:12px;font-weight:550;padding:5px 10px;margin:13px 15px 5px;width:calc(100% - 30px)}
+.period svg{margin-left:auto}
+.period[aria-expanded=false] svg{transform:rotate(-90deg)}
+.cell{min-width:0;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px}
+.cell+.cell{border-left:1px solid var(--border)}
+.cell button{font-weight:550;white-space:nowrap}
+.cell button:hover{text-decoration:underline}
+.cell small{font-size:13px}
+.cell .dot{width:6px;height:6px}
+.legend{gap:16px;flex-wrap:wrap}
+.legend .flex{gap:6px}
+.ledger{padding-bottom:11px;max-height:620px;overflow:auto}
+@media(min-width:1081px){
+ #detail{position:sticky;top:14px}
+ .ledger{max-height:clamp(270px,calc(100dvh - 215px),620px)}
+}
+.cell .money{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.empty{text-align:center;padding:58px 16px;color:var(--muted)}.empty button{margin:16px auto 0}
+.tag{display:inline-flex;gap:6px;border-radius:6px;padding:3px 9px;font-size:12px;background:#f3f4f8}
+.tag.green{background:#ebfaf5}.tag.red{background:#fff1f2}.tag.orange{background:#fff6e5}
+.control{display:block;width:100%;border:1px solid #dce0ea;border-radius:8px;background:white;padding:10px 12px;min-height:42px;font-size:14px;min-width:0}
+textarea{resize:vertical;max-height:160px}
+dialog{border:0;border-radius:18px;width:min(440px,94%);padding:0;box-shadow:0 23px 90px #1521492e;color:var(--ink);max-height:94dvh}
+dialog::backdrop{background:#1822455e;backdrop-filter:blur(3px)}
+dialog .head{padding:21px 25px 10px;min-height:0}dialog h2{font-size:19px}
+form{padding:9px 25px 25px}
+form label{display:block;color:#526079;font-size:13px;margin-bottom:15px}
+label>.control{margin-top:6px;color:var(--ink)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}
+.actions .btn{min-width:80px}.spacer{margin-right:auto}
+.switch{display:flex;background:#f4f5fa;padding:4px;border-radius:9px;gap:3px}
+.switch button{flex:1;color:#758098;border-radius:7px;height:33px}
+.switch .on{background:#fff;color:var(--purple);font-weight:600;box-shadow:0 1px 4px #2b245317}
+form .switch{margin-bottom:18px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;color:#657189;font-size:14px}
+.line b{font-weight:500;word-break:break-word;text-align:right;color:var(--ink)}
+.box{background:#f7f8fc;border-radius:11px;padding:13px 16px;margin-bottom:12px}
+.box .total{margin:4px 0}
+.hint{font-size:12px;color:#737f97;line-height:1.7}
+.error{color:#cd3845;font-size:13px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#202844;color:white;padding:11px 19px;box-shadow:0 6px 24px #1112;border-radius:10px;z-index:3;width:max-content;max-width:90%}
+[hidden]{display:none!important}
+@media(max-width:1280px){
+.wrap{width:95%}.columns{gap:15px}.cards{gap:14px}
+td,th{padding:0 9px}td:first-child,th:first-child{padding-left:16px}td:last-child,th:last-child{padding-right:16px}
+.metric{padding:17px}.cell{padding:0 15px}.head,.detailtop{padding-left:17px;padding-right:17px}
+.client span.name{max-width:122px}.client{gap:8px}
+}
+@media(max-width:1080px){
+.columns{grid-template-columns:1fr}
+.wrap{width:94%}.metric{padding:15px}.spark{height:30px;bottom:12px;width:28%}.total{margin:10px 0 8px}
+.client span.name{max-width:240px}
+.ledger{max-height:none}.cell{justify-content:flex-start;gap:32px}
+}
+@media(max-width:790px){
+.cards{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.nav{height:auto;flex-wrap:wrap;gap:0;padding-top:14px}.brand{font-size:18px}.account{gap:9px}
+nav{order:3;height:48px;width:100%;gap:20px;margin-top:5px}nav button{font-size:14px}
+.tools{padding:19px 0 16px;flex-wrap:wrap}.controls{gap:8px}.controls>.muted{display:none}
+h1{font-size:21px}.cell{justify-content:space-between;gap:5px}
+th,td{font-size:13px;height:54px}th{height:40px}
+.snapshot table{min-width:570px}
+.client span.name{max-width:116px}.search{width:135px}.head{flex-wrap:wrap;padding:13px 14px;min-height:58px}
+.account .email{max-width:33vw}.btn{padding:0 11px;height:36px}.demo{font-size:12px}
+}
+@media(max-width:550px){
+.wrap{width:93%}.controls{width:100%}.controls>.muted{display:block;font-size:13px}.controls>.primary{margin-left:auto}.month{min-width:132px;height:36px;font-size:13px;padding:0 9px}
+.total{font-size:20px}.metric{padding:13px}.metric .label{font-size:13px}.metric .symbol{width:25px;height:25px}.spark{height:23px;bottom:11px;width:30%}
+.metric .sub{font-size:11px}.metric.long .total{font-size:16px}
+h2{font-size:16px}.detailtop{padding:15px 12px;gap:9px}.detailtop .sub{font-size:11px}
+.cell{padding:0 10px;font-size:13px}.cell small{font-size:11px}.cell .flex{gap:4px}
+.legend{padding:12px;font-size:11px;gap:10px}.period{margin:10px 9px 3px;width:calc(100% - 18px)}
+.snapshot table,.snapshot tbody,.snapshot thead{display:block;min-width:0}
+.snapshot tr{display:grid;grid-template-columns:36% 32% 32%;border-bottom:1px solid var(--border);align-items:stretch;padding:6px 0}
+.snapshot thead tr{background:#f8f9fc;padding:4px 0}
+.snapshot td,.snapshot th{height:auto;min-height:24px;display:flex;align-items:center;justify-content:flex-end;border:0;padding:2px 13px 2px 2px;font-size:12px}
+.snapshot td:first-child,.snapshot th:first-child{grid-row:1/3;justify-content:flex-start;padding-left:12px}
+.snapshot td:nth-child(3),.snapshot th:nth-child(3){grid-column:2;grid-row:2}
+.snapshot tr.selected{box-shadow:inset 3px 0 var(--purple)}
+.snapshot tbody tr:last-child{border:0}
+.snapshot .client{font-size:12px;gap:6px}
+.snapshot .money{white-space:normal;overflow-wrap:anywhere}
+.snapshot .foot{padding:13px}
+.snapshot th .sort{font-size:10px}
+.snapshot tr.selected td:first-child{box-shadow:none}
+
+
+.client span.name{max-width:87px}.avatar:not(.lg){font-size:13px;width:28px;height:28px;border-radius:8px}
+.head .switch button{padding:0 10px}.account .email{max-width:25vw}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<div class="brand"><div class="mark"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M21 9V5.5c0-1.2-.8-1.9-2-1.6L5 7.4C3 8 3 9.2 3 11v9a3 3 0 0 0 3 3h16c2 0 3-1 3-3v-8c0-2-1-3-3-3H5"/><path d="m10 15.5 3.2 3.2 5.5-5.6"/></svg></div>回款管家</div>
+<nav id="tabs"></nav><div class="account" id="account"></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div role="status" hidden id="toast"></div>
+<script>
+'use strict';
+
+const $=s=>document.querySelector(s)
+const main=$('#main'), modal=$('#modal')
+const paths={
+ overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 3.3a4 4 0 0 1 0 7.4 M17.5 14a5 5 0 0 1 4.5 5v2',
+ plus:'M12 5v14M5 12h14', close:'M6 6l12 12M6 18 18 6',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M7 3v4m10-4v4M3 10h18 M8 15h3m2 0h3',
+ down:'m6 9 6 6 6-6',search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+ invoice:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 4h4',
+ income:'M3 8h18v12H3zM4 8V6l14-3v5m-1 5h4v3h-4a1.5 1.5 0 0 1 0-3',
+ balance:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 8l3 4 3-4m-6 4h6m-6 3h6m-3-3v5',
+ late:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2',
+ edit:'M12 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-6 M17 4l3 3M9 12l9-9q1-1 2 0l1 1q1 1 0 2l-9 9-4 1z',
+ login:'M14 3h5q2 0 2 2v14q0 2-2 2h-5M3 12h13m-5-5 5 5-5 5',
+ refresh:'M20 10A8 8 0 1 0 20 16M20 4v6h-6',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5M12 8h.01',
+ addUser:'M15 21a6 6 0 0 0-6-6H7a6 6 0 0 0-6 6M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v8m-4-4h8'
+}
+const icon=(n,size=17)=>`<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const pad=n=>String(n).padStart(2,'0')
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+const day=s=>Date.parse(s+'T00:00:00Z')/86400000
+const iso=n=>new Date(n*86400000).toISOString().slice(0,10)
+const monthOffset=n=>{const d=new Date();return new Date(Date.UTC(d.getFullYear(),d.getMonth()+n,1)).toISOString().slice(0,7)}
+const monthText=m=>m?`${m.slice(0,4)}年${m.slice(5)}月`:'全部月份'
+const fmt=n=>(n/100).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:n%100?2:0})
+const cents=n=>Math.round(Number(n)*100)
+const sum=(rows,fn)=>rows.reduce((a,r)=>a+fn(r),0)
+const uid=()=>crypto.randomUUID()
+const color=['#6554df','#1485ca','#da8226','#119478','#d85676','#556ad4','#8b54bd','#279da6']
+let customers=[],records=[],data=[],selected='',page='overview',start='',search='',filter='全部',sort='',direction=1
+let session=null,loading=false,loadError='',changed=false,collapsed=new Set(),toastTimer
+function toast(message){
+  const el=$('#toast');el.textContent=message;el.hidden=false
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3600)
+}
+function reset(){
+  page='overview';search='';sort='';selected='';filter='全部';start='';collapsed.clear()
+  records=[];customers=[];data=[];loadError='';changed=false
+}
+function demo(){
+  reset()
+  customers=['云栖科技','星河传媒','橙光设计','森屿商贸','悦途文化','远航物流','知行教育','青禾实业','恒信咨询','旭日智能'].map((name,i)=>({
+    id:uid(),name,term_days:[60,45,60,30,60,30,90,60,60,45][i],
+    credit_limit:[80000,50000,50000,60000,50000,30000,80000,50000,50000,50000][i],status:'正常'
+  }))
+  const add=(i,m,d,value)=>{
+    let date=monthOffset(-m)+'-'+pad(d)
+    if(date>today())date=today()
+    records.push({id:uid(),trade_date:date,customer_id:customers[i].id,amount:Math.abs(value),kind:value<0?'回款':'开票',created_at:new Date(Date.now()+records.length).toISOString(),note:'',invoice_id:null})
+  }
+  ;[[0,16,18600],[0,5,12800],[0,9,-12000],[1,23,24000],[1,5,9200],[1,18,-16000],[1,3,-8000],[2,21,10800],[2,8,26000],[2,12,-14000],[3,11,27600],[3,19,-18000],[4,10,24800],[4,21,-19600],[5,6,14600],[5,15,-10000]].forEach(a=>add(0,...a))
+  const values=[
+    [18000,0,14800,-16000,12800,-10000,18600,-15200,21600,-11200,0,-8500],
+    [9600,-9600,14500,-14500,21200,-21200,0,0,25600,-25600,0,0],
+    [12000,-8000,9800,-15000,22800,-3500,0,-16000,30000,0,16200,-6000],
+    [7500,-6000,0,0,9400,-7200,0,-3700,18000,-11000,0,0],
+    [13000,-8500,16300,0,20000,-15000,0,-12000,0,0,15800,-3800],
+    [46000,-21000,0,0,27000,-8000,9200,-17000,0,0,0,-9000],
+    [10500,0,7200,-10500,0,0,12500,-7200,0,0,0,-6600],
+    [5850,-5850,0,0,4200,-3800,0,-400,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,15000,-8500]]
+  values.forEach((row,i)=>row.forEach((v,j)=>{if(v)add(i+1,5-Math.floor(j/2),1+(i*9+j*11)%26,v)}))
+  render()
+}
+// Work in cents. Allocate directed payments first, then consume the remaining pool oldest first.
+function snapshot(c,rows,asOf,from=''){
+  const tx=rows.filter(r=>r.trade_date<=asOf).map(r=>({...r,value:cents(r.amount),links:[]}))
+  const bills=tx.filter(r=>r.kind==='开票'),payments=tx.filter(r=>r.kind==='回款')
+  const index=new Map(bills.map(r=>[r.id,r]))
+  bills.forEach(r=>{r.left=r.value;r.due=day(r.trade_date)+c.term_days})
+  function apply(p,b){
+    const v=Math.min(p.left,b.left)
+    if(v){p.left-=v;b.left-=v;b.links.push([p,v]);p.links.push([b,v])}
+  }
+  for(const p of payments){p.left=p.value;if(index.has(p.invoice_id))apply(p,index.get(p.invoice_id))}
+  let i=0
+  for(const p of payments){
+    while(p.left&&i<bills.length){apply(p,bills[i]);if(!bills[i].left)i++}
+  }
+  let late=0
+  for(const b of bills){
+    b.status=b.left===0?'已回款':b.left===b.value?'未回款':'部分回款'
+    b.days=b.left?Math.max(0,day(asOf)-b.due):0
+    if(b.days)late+=b.left
+  }
+  const visible=tx.filter(r=>r.trade_date.slice(0,7)>=from)
+  const inv=visible.filter(r=>r.kind==='开票'),rec=visible.filter(r=>r.kind==='回款')
+  return {...c,tx,bills,payments,visible,inv:sum(inv,r=>r.value),rec:sum(rec,r=>r.value),ni:inv.length,nr:rec.length,
+    debt:sum(bills,r=>r.left),advance:sum(payments,r=>r.left),late}
+}
+let series=[]
+function calculate(){
+  const groups=new Map(customers.map(c=>[c.id,[]]))
+  const sorted=records.slice().sort((a,b)=>a.trade_date.localeCompare(b.trade_date)||a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id))
+  sorted.forEach(r=>groups.get(r.customer_id)?.push(r))
+  const allAt=date=>customers.map((c,i)=>snapshot({...c,tone:color[i%color.length]},groups.get(c.id),date,start))
+  data=allAt(today())
+  const end=day(today()),begin=monthOffset(-5)+'-01'
+  series=Array.from({length:16},(_,i)=>{
+    const s=i===15?data:allAt(iso(Math.round(day(begin)+(end-day(begin))*i/15)))
+    return ['inv','rec','debt','late'].map(k=>sum(s,c=>c[k]))
+  })
+}
+function avatar(c,big=false){
+  return `<span class="avatar ${big?'lg':''}" style="color:${c.tone};background:${c.tone}16">${esc(Array.from(c.name)[0])}</span>`
+}
+function chart(i,hue){
+  const values=series.map(v=>v[i]),low=Math.min(...values),range=Math.max(...values)-low
+  const pts=values.map((x,k)=>[k*8,range?43-37*(x-low)/range:41])
+  const d=pts.reduce((d,[x,y],i)=>i?d+`C${x-4} ${pts[i-1][1]} ${x-4} ${y} ${x} ${y}`:`M0 ${y}`,'')
+  return `<svg class="spark" viewBox="0 0 124 54" preserveAspectRatio="none" role="img" aria-label="近六个月走势"><title>近六个月走势</title><defs><linearGradient id="fill${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${hue}" stop-opacity=".23"/><stop offset="1" stop-color="${hue}" stop-opacity=".01"/></linearGradient></defs><path d="${d}V54H0Z" fill="url(#fill${i})"/><path d="${d}" fill="none" stroke="${hue}" stroke-width="2.1" vector-effect="non-scaling-stroke"/><circle cx="120" cy="${pts.at(-1)[1]}" r="3.4" fill="${hue}" stroke="#fff" stroke-width="1.3"/></svg>`
+}
+function cards(){
+  return `<div class="cards">`+[
+    ['累计开票','inv','invoice','#7062ed','#f0edff',`共 ${sum(data,c=>c.ni)} 笔开票`],
+    ['累计回款','rec','income','#0bb391','#e4faf4',`共 ${sum(data,c=>c.nr)} 笔回款`],
+    ['累计欠款','debt','balance','#468af1','#eaf3ff',`${data.filter(c=>c.debt).length} 家客户欠款`],
+    ['逾期金额','late','late','#ed6469','#ffedef',`${data.filter(c=>c.late).length} 家客户逾期`]
+  ].map(([label,key,symbol,hue,wash,sub],i)=>{
+    const value=fmt(sum(data,c=>c[key]))
+    return `<section style="--hue:${hue};--wash:${wash}" class="metric ${value.length>8?'long':''}">
+      <div class="flex label"><span class="symbol">${icon(symbol,18)}</span>${label}</div>
+      <div class="total money ${i===3?'red':''}"><span>¥</span>${value}</div>
+      <div class="sub">${sub}</div>${chart(i,hue)}</section>`
+  }).join('')+'</div>'
+}
+
+
+const overview=()=>page==='overview'
+const btn=(action,title,cls='btn',id='')=>`<button type="button" class="${cls}" data-action="${action}" data-id="${id}">${title}</button>`
+const tool=(action,symbol,title,id='')=>`<button type="button" class="icon" data-action="${action}" data-id="${id}" title="${title}" aria-label="${title}">${icon(symbol)}</button>`
+const searchBox=()=>`<label class="field search">${icon('search',16)}<input type="search" aria-label="搜索客户" id="query" placeholder="搜索客户" value="${esc(search)}"></label>`
+const selectedCustomer=()=>data.find(c=>c.id===selected)
+function render(){
+  $('#tabs').innerHTML=btn('overview',icon('overview')+'总览',overview()?'active':'')+btn('clients',icon('users',19)+'客户列表',overview()?'':'active')
+  $('#account').innerHTML=session?`${tool('sync','refresh','刷新数据')}<span class="email">${esc(session.user.email)}</span>${btn('logout','退出','link')}`:
+    `<span class="demo flex" title="演示数据仅本次有效，登录后可使用云端账本"><i class="dot orange"></i>演示模式</span>${btn('login',icon('login',16)+'登录','btn minor')}`
+  if(loading||loadError){
+    main.innerHTML=`<div class="empty">${loading?'正在同步账本…':esc(loadError)+btn('sync','重新加载','btn')}</div>`
+    return
+  }
+  calculate()
+  main.innerHTML=overview()?`
+    <div class="tools flex"><h1>回款总览</h1><div class="flex controls">
+      <span class="muted">起始月份</span>
+      <label class="field month">${icon('calendar')} ${monthText(start)} ${icon('down',14)}<input id="month" type="month" aria-label="起始月份" value="${start}" min="0001-01" max="${monthOffset(0)}"></label>
+      ${start?btn('resetMonth','重置','link'):''}
+      ${btn('add',icon('plus',18)+'记一笔','btn primary')}
+    </div></div>${cards()}
+    <div class="columns">
+      <section class="panel snapshot">
+        <div class="head flex between"><div class="flex"><h2>客户快照</h2><span class="count" id="count"></span></div>${searchBox()}</div>
+        <div class="scroll" id="rows"></div>
+        <div class="foot flex">${icon('info',15)}起始月份仅影响开票与回款，欠款和逾期始终按全部历史计算。</div>
+      </section>
+      <section class="panel" id="detail"></section>
+    </div>`:`
+    <div class="tools flex"><h1>客户列表</h1>${btn('newClient',icon('addUser',18)+'新建客户','btn primary')}</div>
+    <section class="panel">
+      <div class="head flex between"><div class="switch">${['全部','正常','存档'].map(f=>btn('filter',`${f} ${data.filter(c=>f==='全部'||f===c.status).length}`,filter===f?'on':'',f)).join('')}</div>${searchBox()}</div>
+      <div id="rows" class="scroll"></div></section>`
+  if(!session)main.innerHTML+='<p class="hint" style="text-align:center;padding:18px">当前为演示账本，修改仅本次有效。'+btn('login','登录云端账本','link')+'</p>'
+  $('#query').oninput=e=>{search=e.target.value;renderRows()}
+  if(overview()&&$('#month').type==='text'){
+    const field=$('.month')
+    field.classList.add('fallback')
+    field.tabIndex=0
+    field.setAttribute('role','button')
+    field.setAttribute('aria-label','选择起始月份')
+    field.onclick=e=>{
+      e.preventDefault()
+      const [year,month]=(start||monthOffset(0)).split('-')
+      dialog('起始月份',`<label>年份<input class="control" type="number" min="1" max="${today().slice(0,4)}" required name="year" value="${year}"></label>
+        <label>月份<select class="control" name="month">${Array.from({length:12},(_,i)=>`<option value="${pad(i+1)}" ${+month===i+1?'selected':''}>${i+1} 月</option>`).join('')}</select></label>`,f=>{
+        const value=String(Number(f.get('year'))).padStart(4,'0')+'-'+f.get('month')
+        if(value>monthOffset(0))throw Error('请选择不晚于本月的月份。')
+        start=value;collapsed.clear();modal.close();render()
+      },'确定')
+    }
+    field.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();field.click()}}
+  }
+  if(overview())$('#month').onchange=e=>{
+    if(!e.target.validity.valid||!/^(?:\d{4}-\d{2})?$/.test(e.target.value)){toast('请选择不晚于本月的月份');e.target.value=start;return}
+    start=e.target.value;collapsed.clear();render()
+  }
+  renderRows()
+}
+function renderRows(){
+  const rows=data.filter(c=>(overview()||filter==='全部'||filter===c.status)&&c.name.toLowerCase().includes(search.trim().toLowerCase()))
+  if(sort)rows.sort((a,b)=>direction*(sort==='name'?a.name.localeCompare(b.name,'zh-CN'):a[sort]-b[sort]))
+  if(overview()){
+    $('#count').textContent=rows.length
+    if(!rows.some(c=>c.id===selected)){selected=rows[0]?.id||'';collapsed.clear()}
+    showDetail()
+  }
+  if(!rows.length){
+    $('#rows').innerHTML=`<div class="empty">${customers.length?'没有匹配的客户':'还没有客户，先添加第一位客户吧'}${btn('newClient','新建客户','btn minor')}</div>`
+    return
+  }
+  const headers=overview()?[['客户名称','name'],['累计开票','inv'],['累计回款','rec'],['累计欠款','debt'],['逾期金额','late']]:
+    [['客户名称','name'],['允许欠款额','credit_limit'],['账期（天）','term_days'],['累计欠款','debt'],['活跃状态'],['操作']]
+  $('#rows').innerHTML=`<table><thead><tr>${headers.map(([title,key])=>`<th>${key?btn('sort',title+`<span class="sort">${sort===key?(direction===1?'↑':'↓'):'↕'}</span>`,sort===key?'sorted':'',key):title}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(c=>`<tr class="${overview()&&selected===c.id?'selected':''}" data-action="choose" data-id="${c.id}">
+    <td>${btn('choose',avatar(c)+`<span class="name">${esc(c.name)}${overview()&&c.status==='存档'?'<small>（存档）</small>':''}</span>`,'client',c.id)}</td>
+    ${overview()?`<td class="money">${fmt(c.inv)}</td><td class="money">${fmt(c.rec)}</td>`:
+    `<td class="money">¥${fmt(cents(c.credit_limit))}</td><td>${c.term_days}</td>`}
+    <td class="money" ${c.debt>cents(c.credit_limit)?'title="已超允许欠款额"':''}>${fmt(c.debt)}${c.debt>cents(c.credit_limit)?' <span class="orange">!</span>':''}</td>
+    ${overview()?`<td class="money ${c.late?'red':'muted'}">${c.late?fmt(c.late):'—'}</td>`:
+      `<td><span class="tag ${c.status==='正常'?'green':'muted'}"><i class="dot"></i>${c.status}</span></td><td>${btn('editClient','编辑','link',c.id)}</td>`}
+  </tr>`).join('')}</tbody></table>`
+}
+function showDetail(){
+  const c=selectedCustomer()
+  if(!c){$('#detail').innerHTML='<div class="empty">选择客户后查看往来明细</div>';return}
+  const months=new Map()
+  for(const t of c.visible.slice().reverse()){
+    const m=t.trade_date.slice(0,7)
+    if(!months.has(m))months.set(m,[[],[]])
+    months.get(m)[t.kind==='开票'?0:1].push(t)
+  }
+  const cell=(t,invoice)=>{
+    if(!t)return '<div class="cell"></div>'
+    const color=t.left===0?'green':t.left===t.value?'muted':'orange'
+    return `<div class="cell"><small class="money">${t.trade_date.slice(5).replace('-','/')}</small>
+      <button class="money flex ${invoice?'link':'green'}" title="${invoice?t.status+(t.days?'，逾期 '+t.days+' 天':''):'查看回款'}" data-action="view" data-id="${t.id}">
+      ${fmt(t.value)}${invoice?`<i class="dot ${color}"></i>`:''}</button></div>`
+  }
+  const excess=c.debt-cents(c.credit_limit)
+  $('#detail').innerHTML=`<div class="flex detailtop">${avatar(c,true)}
+    <div><h2>${esc(c.name)}</h2><div class="sub">账期 ${c.term_days} 天　·　允许欠款 ¥${fmt(cents(c.credit_limit))}</div>
+      ${excess>0?`<small class="orange">超出额度 ¥${fmt(excess)}</small>`:c.advance?`<small class="green">预收余额 ¥${fmt(c.advance)}</small>`:''}</div>
+    ${tool('editClient','edit','编辑客户',c.id)}</div>
+    <div class="ledgerhead"><div class="flex"><span class="active">${icon('invoice',16)}</span>开票金额（元）</div><div class="flex"><span class="green">${icon('income',16)}</span>回款金额（元）</div></div>
+    <div class="ledger">${months.size?Array.from(months,([m,[a,b]])=>`
+      <button class="period" data-action="fold" data-id="${m}" aria-expanded="${!collapsed.has(m)}">${monthText(m)}${icon('down',15)}</button>
+      <div ${collapsed.has(m)?'hidden':''}>${Array.from({length:Math.max(a.length,b.length)},(_,i)=>`<div class="pair">${cell(a[i],true)}${cell(b[i],false)}</div>`).join('')}</div>`).join(''):`<div class="empty">该时段暂无往来记录${btn('add','记一笔','btn minor')}</div>`}</div>
+    <div class="foot flex legend"><span class="flex"><i class="dot green"></i>已回款</span><span class="flex"><i class="dot orange"></i>部分回款</span><span class="flex"><i class="dot muted"></i>未回款</span><span style="margin-left:auto">点击金额查看明细</span></div>`
+}
+
+
+const project='https://qjrxfjvxhiwteqajapjp.supabase.co'
+const key='sb_publishable_ryALikf9QRC2viSyPB4-ow_-f2cJmIs'
+const sessionKey='chenyue-session-v1'
+function remember(s){
+  session=s
+  try{if(s)sessionStorage.setItem(sessionKey,JSON.stringify(s));else sessionStorage.removeItem(sessionKey)}catch{}
+}
+async function api(path,method='GET',body,token,headers={}){
+  let response
+  try{
+    response=await fetch(project+path,{method,headers:{
+      apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers
+    },body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)})
+  }catch{
+    throw Error(method==='GET'?'网络连接失败，请检查网络后重试。':'未收到服务器确认，请检查网络。涉及账本修改时，请刷新核对后再操作。')
+  }
+  const raw=await response.text()
+  let result
+  try{result=raw?JSON.parse(raw):null}catch{throw Error('服务暂时不可用，请稍后重试。')}
+  if(!response.ok){
+    const code=result?.error_code||result?.code
+    const messages={invalid_credentials:'邮箱或密码不正确。',email_not_confirmed:'请先在邮箱中确认注册。',user_already_exists:'该邮箱已注册，请直接登录。',weak_password:'密码强度不足，请使用更复杂的密码。',signup_disabled:'项目暂未开放注册，请联系管理员。',over_email_send_rate_limit:'邮件发送过于频繁，请稍后再试。','23505':'名称或记录已存在，请核对后再保存。','23503':'关联记录已改变，或该发票仍有指定回款。请先调整关联的回款。','42501':'当前账号没有访问权限。',PGRST205:'云端账本尚未初始化，请先在 Supabase 运行 setup.sql。'}
+    const err=Error(messages[code]||(response.status===429?'操作过于频繁，请稍后再试。':response.status===401?'登录已过期，请重新登录。':`请求失败（${code||response.status}），请核对输入或稍后重试。`))
+    err.http=response.status
+    throw err
+  }
+  return result
+}
+async function refreshSession(){
+  try{
+    const renewed=await api('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token})
+    remember(renewed)
+  }catch(e){
+    if([400,401,403].includes(e.http)){
+      remember(null);reset();loading=false;modal.close();demo();authDialog()
+      throw Error('登录已过期，请重新登录。')
+    }
+    throw e
+  }
+}
+async function rest(path,method,body){
+  if(!session)throw Error('请先登录。')
+  if(session.expires_at*1000<Date.now()+60000)await refreshSession()
+  const request=()=>api('/rest/v1/chenyue_'+path,method,body,session.access_token,method?{Prefer:'return=representation'}:{})
+  try{return await request()}catch(e){if(e.http!==401)throw e;await refreshSession();return request()}
+}
+async function fetchAll(table){
+  let list=[]
+  for(;;){
+    const part=await rest(`${table}?select=*&order=created_at.asc,id.asc&offset=${list.length}&limit=1000`)
+    if(!part.length)return list
+    list=list.concat(part)
+  }
+}
+async function sync(){
+  if(!session||loading)return
+  loading=true;loadError='';render()
+  try{
+    const cs=await fetchAll('customers'),ts=await fetchAll('transactions')
+    customers=cs;records=ts
+  }catch(e){
+    if(session)loadError=e.message
+    else if($('#formError'))$('#formError').textContent=e.message
+  }finally{loading=false;render()}
+}
+async function save(table,fields,id,remove=false){
+  let list=table==='customers'?customers:records
+  let item
+  if(session){
+    const result=await rest(table+(id?'?id=eq.'+id:''),remove?'DELETE':id?'PATCH':'POST',remove?undefined:fields)
+    if(result?.length!==1)throw Error('该记录已变化，请刷新后重试。')
+    item=result[0]
+  }else{
+    item=id?{...list.find(x=>x.id===id),...fields}:{id:uid(),created_at:new Date().toISOString(),...fields}
+    changed=true
+  }
+  if(id){
+    const pos=list.findIndex(x=>x.id===id)
+    if(remove)list.splice(pos,1);else list[pos]=item
+  }else list.push(item)
+  selected=table==='customers'?item.id:item.customer_id
+  search='';filter='全部';collapsed.clear()
+  modal.close();render()
+  toast((remove?'已删除':session?'已保存到云端':'已更新演示账本，刷新后重置')+(table==='transactions'&&!remove&&start>item.trade_date.slice(0,7)?' · 记录早于起始月份':''))
+}
+let busy=false
+function dialog(title,html,submit,button='保存',extra='',destructive=false){
+  modal.innerHTML=`<div class="head flex between"><h2 id="dialogTitle">${title}</h2>${tool('close','close','关闭')}</div>
+    <form><div>${html}</div><div class="error" id="formError" role="alert"></div>
+    <div class="actions">${extra}${submit?`${btn('close','取消')}<button type="submit" class="btn primary" ${destructive?'style="background:#d6434f"':''}>${button}</button>`:''}</div></form>`
+  const form=$('dialog form')
+  form.onsubmit=async event=>{
+    event.preventDefault()
+    if(!submit||busy)return
+    const data=new FormData(form)
+    busy=true
+    const submitBtn=form.querySelector('[type=submit]')
+    const old=submitBtn.textContent;submitBtn.disabled=true;submitBtn.textContent='请稍候…'
+    $('#formError').textContent=''
+    try{await submit(data)}catch(e){if($('#formError'))$('#formError').textContent=e.message}
+    finally{busy=false;submitBtn.disabled=false;submitBtn.textContent=old}
+  }
+  if(!modal.open)modal.showModal()
+  modal.scrollTop=0
+  form.querySelector('input:not([disabled]),select:not([disabled])')?.focus({preventScroll:true})
+}
+modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
+function authDialog(signup=false){
+  dialog(signup?'注册回款管家':'登录回款管家',`
+    <p class="hint" style="margin-bottom:18px">${changed?'登录后将离开演示账本，演示修改不会带入云端。':'使用邮箱和密码访问个人云端账本。'}</p>
+    <label>邮箱<input name="email" type="email" required class="control" autocomplete="email" placeholder="请输入邮箱地址"></label>
+    <label>密码<input name="password" type="password" required ${signup?'minlength="8"':''} class="control" autocomplete="${signup?'new':'current'}-password" placeholder="${signup?'至少 8 位密码':'请输入密码'}"></label>`,async f=>{
+    const result=await api(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email:f.get('email').trim(),password:f.get('password')})
+    if(!result?.access_token){
+      authDialog()
+      $('#formError').textContent='请查收注册确认邮件。若邮箱已注册，请直接登录。'
+      return
+    }
+    remember(result);modal.close();reset();await sync()
+  },signup?'注册':'登录',btn(signup?'login':'signup',signup?'已有账号，去登录':'注册账号','link spacer'))
+}
+function editCustomer(c){
+  dialog(c?'编辑客户':'新建客户',`
+    <label>客户名称<input name="name" class="control" value="${esc(c?.name)}" maxlength="80" required placeholder="请输入客户名称"></label>
+    <div class="flex"><label style="flex:1;min-width:0">允许欠款额（元）<input type="number" class="control" required name="credit" min="0" max="999999999999.99" step="0.01" value="${c?.credit_limit??50000}"></label>
+    <label style="flex:1;min-width:0">账期（天）<input type="number" class="control" name="term" required min="0" max="36500" value="${c?.term_days??60}"></label></div>
+    <label>活跃状态<select class="control" name="status"><option>正常</option><option ${c?.status==='存档'?'selected':''}>存档</option></select></label>
+    <p class="hint">存档后保留历史账款，仍可登记回款。${session?'':'演示模式下的修改不会保存到云端。'}</p>`,async f=>{
+    const name=f.get('name').trim()
+    if(!name)throw Error('请输入客户名称。')
+    if(customers.some(x=>x.id!==c?.id&&x.name===name))throw Error('已存在同名客户。')
+    await save('customers',{name,credit_limit:Number(f.get('credit')),term_days:Number(f.get('term')),status:f.get('status')},c?.id)
+  })
+}
+
+
+const findTx=id=>selectedCustomer()?.tx.find(t=>t.id===id)
+function transaction(t,target){
+  if(!data.length){editCustomer();return}
+  const current=selectedCustomer()||data[0]
+  let kind=t?.kind||(target||current.status==='存档'?'回款':'开票')
+  const locked=!!(t||target)
+  dialog(t?'编辑'+kind:target?'登记回款':'记一笔',`
+    ${locked?'':'<div class="switch" id="kinds"></div>'}
+    <label>客户<select class="control" id="customer" ${locked?'disabled':''}>${data.map(c=>`<option value="${c.id}" ${current.id===c.id?'selected':''}>${esc(c.name)}${c.status==='存档'?'（存档）':''}</option>`).join('')}</select></label>
+    <label id="targetLabel">关联开票<select class="control" id="target"></select></label>
+    <label>金额（元）<input type="number" min="0.01" max="999999999999.99" step="0.01" class="control" required name="amount" value="${t?.amount??(target?target.left/100:'')}" placeholder="0.00"></label>
+    <label>日期<input type="date" name="date" class="control" required min="0001-01-01" max="${today()}" value="${t?.trade_date||today()}"></label>
+    <label>备注<textarea name="note" rows="2" class="control" placeholder="选填，如发票号或付款方式" maxlength="300">${esc(t?.note)}</textarea></label>
+    <p class="hint" id="rule"></p>${session?'':'<p class="hint orange">演示修改在刷新后重置。请登录后录入正式账款。</p>'}`,async f=>{
+    const c=data.find(x=>x.id===$('#customer').value)
+    const amount=Number(f.get('amount')),date=f.get('date')
+    const invoice_id=kind==='回款'?$('#target').value||null:null
+    const bill=c.bills.find(b=>b.id===invoice_id)
+    if(bill&&bill.trade_date>date)throw Error('指定回款日期不能早于该发票的开票日期。')
+    if(kind==='开票'&&t&&c.payments.some(p=>p.invoice_id===t.id&&p.trade_date<date))throw Error('开票日期不能晚于已关联的回款日期。')
+    if(kind==='开票'&&!t&&c.status==='存档')throw Error('存档客户需先恢复正常状态才能开票。')
+    const fields={trade_date:date,amount,invoice_id,note:f.get('note').trim()}
+    if(!t)Object.assign(fields,{customer_id:c.id,kind})
+    await save('transactions',fields,t?.id)
+  },'保存',t?btn('delete','删除记录','red spacer',t.id):'')
+  function options(){
+    const c=data.find(x=>x.id===$('#customer').value)
+    if(!locked&&c.status==='存档')kind='回款'
+    if(!locked){
+      $('#kinds').innerHTML=['开票','回款'].map(k=>`<button type="button" ${k==='开票'&&c.status==='存档'?'disabled':''} class="${kind===k?'on':''}">${k}</button>`).join('')
+      $('#kinds').onclick=e=>{if(e.target.tagName==='BUTTON'){kind=e.target.textContent;options()}}
+    }
+    $('#targetLabel').hidden=kind!=='回款'
+    $('#target').innerHTML='<option value="">自动冲抵最早欠款</option>'+c.bills.filter(b=>b.left||b.id===t?.invoice_id||t?.links.some(([x])=>x.id===b.id)).map(b=>`<option value="${b.id}" ${(target?.id||t?.invoice_id)===b.id?'selected':''}>${b.trade_date} · ¥${fmt(b.value)} · 未收 ${fmt(b.left)} ${esc(b.note.slice(0,16))}</option>`).join('')
+    $('#rule').textContent=kind==='回款'?'优先冲抵指定发票，多余款项依次冲抵最早欠款，剩余计入预收。':`客户账期 ${c.term_days} 天，当前欠款 ¥${fmt(c.debt)}，允许欠款 ¥${fmt(cents(c.credit_limit))}。`
+  }
+  $('#customer').onchange=options
+  options()
+  $('dialog input[name=amount]').focus()
+}
+function details(t){
+  const c=selectedCustomer(),bill=t.kind==='开票'
+  const line=(key,value)=>`<div class="line"><span>${key}</span><b>${value}</b></div>`
+  dialog(t.kind+'明细',`<div class="box"><div class="flex between"><span style="overflow-wrap:anywhere">${esc(c.name)}</span><span class="sub money">${t.trade_date}</span></div>
+    <div class="flex between"><div class="total money">¥${fmt(t.value)}</div><span class="tag ${t.left?(t.left===t.value?'muted':'orange'):'green'}">${bill?t.status:t.left?'有预收':'已冲抵'}</span></div></div>
+    ${bill?line('已回款','¥'+fmt(t.value-t.left))+line('未收余额','¥'+fmt(t.left))+line('到期日',iso(t.due)+(t.days?` <span class="red">逾期 ${t.days} 天</span>`:'')):line('预收余额','¥'+fmt(t.left))}
+    ${t.note?line('备注',esc(t.note)):''}
+    ${t.links.length?`<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:13px"><h3>${bill?'回款记录':'已冲抵的发票'}</h3>${t.links.map(([x,v])=>line(x.trade_date,btn('view','¥'+fmt(v),'link',x.id))).join('')}</div>`:''}`,
+    null,'',btn('editTx','编辑记录','btn spacer',t.id)+(bill&&t.left?btn('receive','登记回款','btn primary',t.id):btn('close','完成','btn primary')))
+}
+function removeRecord(t){
+  if(selectedCustomer().payments.some(p=>p.invoice_id===t.id)){
+    $('#formError').textContent='该发票仍有指定回款，请先编辑对应回款并解除关联。'
+    return
+  }
+  dialog('删除这笔'+t.kind+'？',`<p>${esc(selectedCustomer().name)} · ${t.trade_date} · ¥${fmt(t.value)}</p><p class="hint" style="margin-top:12px">删除后将重新计算余额及回款状态，此操作无法撤销。</p>`,()=>save('transactions',{},t.id,true),'确定删除','',true)
+}
+document.addEventListener('click',e=>{
+  if(busy)return
+  const el=e.target.closest('[data-action]')
+  if(!el)return
+  const {action,id}=el.dataset
+  if(loading)return
+  switch(action){
+    case 'overview':case 'clients':
+      page=action;search='';filter='全部';sort='';render();break
+    case 'login':authDialog();break
+    case 'signup':authDialog(true);break
+    case 'logout':
+      dialog('退出登录','退出后将返回演示账本，云端数据会保留。',async()=>{
+        try{await api('/auth/v1/logout?scope=local','POST',null,session.access_token)}
+        catch(e){if(e.http!==401)toast('已清除本地登录状态，未能确认远端会话注销。')}
+        remember(null);modal.close();demo()
+      },'退出');break
+    case 'sync':sync();break
+    case 'resetMonth':start='';collapsed.clear();render();break
+    case 'newClient':editCustomer();break
+    case 'editClient':editCustomer(data.find(c=>c.id===id));break
+    case 'filter':filter=id;render();break
+    case 'sort':
+      direction=sort===id?-direction:id==='name'?1:-1;sort=id;renderRows();break
+    case 'choose':
+      selected=id;collapsed.clear()
+      if(overview())renderRows()
+      else{page='overview';search='';sort='';render()}
+      if(window.innerWidth<=1080)$('#detail').scrollIntoView({behavior:'smooth'})
+      break
+    case 'fold':
+      if(collapsed.has(id))collapsed.delete(id);else collapsed.add(id)
+      el.setAttribute('aria-expanded',!collapsed.has(id));el.nextElementSibling.hidden=collapsed.has(id);break
+    case 'view':details(findTx(id));break
+    case 'editTx':transaction(findTx(id));break
+    case 'delete':removeRecord(findTx(id));break
+    case 'receive':transaction(null,findTx(id));break
+    case 'add':transaction();break
+    case 'close':modal.close();break
+  }
+})
+let currentDate=today()
+setInterval(()=>{
+  if(currentDate!==today()&&!modal.open&&!loading){currentDate=today();render()}
+},30000)
+try{session=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
+if(session?.access_token)sync()
+else{session=null;demo()}
+
+</script>
+</body>
+</html>
