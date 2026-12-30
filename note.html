@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山间手记</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#213e38;--muted:#677872;--line:#d6d9ce;--paper:#faf8f1;--song:"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:7px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px}
+button:hover{background:#254c4110}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #73968a;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#art{position:fixed;inset:0 auto 0 0;width:68%;height:100%;z-index:-2;mask-image:linear-gradient(90deg,black 60%,transparent 91%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.075;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.98' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+header{position:absolute;top:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:5vh 5vw}
+.brand{display:flex;align-items:center;gap:13px;font: bold 25px var(--song);letter-spacing:4px}
+.brand svg{width:48px;height:44px;stroke-width:2.4}
+#gate{min-height:100svh;display:grid;align-items:center;justify-items:center;padding:110px 0 80px;margin-left:51%}
+form{width:min(380px,78%)}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--song);letter-spacing:.09em}
+h1{font-size:38px;line-height:1.4}
+.sub{margin:10px 0 37px;color:var(--muted);letter-spacing:1px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:9px}
+.field{display:flex;align-items:center;border:1px solid #ced4ca;border-radius:8px;background:#fffefaab;height:54px;padding:0 11px 0 17px;gap:12px;margin-bottom:22px;color:var(--muted)}
+.field:focus-within,textarea:focus{border-color:#42796b;box-shadow:0 0 0 3px #416f6012}
+.field input{width:0;flex:1;border:none;background:none;outline:none;color:var(--ink)}
+::placeholder{color:#929b94}
+.remember{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;color:#52665f;width:fit-content}
+input[type=checkbox]{width:16px;height:16px;accent-color:#28594f;margin:0}
+.primary{background:#28594f;color:white;padding:12px 25px;letter-spacing:2px}
+.primary:hover{background:#1d473e}
+#login{width:100%;height:54px;margin-top:19px;gap:16px;font-size:16px;letter-spacing:5px}
+#error,#notice{color:#a2402f;font-size:14px}
+#error{position:absolute;margin-top:12px}
+.inside #art{opacity:.17;width:55%}
+.inside header{position:static;padding-block:26px;border-bottom:1px solid var(--line)}
+#account,nav,.row,footer{display:flex;align-items:center;gap:14px}
+#account{font-size:14px;color:var(--muted)}
+#identity{max-width:28vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk{max-width:840px;margin:5vh auto;padding:0 22px 50px}
+nav{margin-bottom:22px;gap:20px}
+nav button{border-radius:0;padding:10px 2px;border-bottom:2px solid transparent;color:var(--muted)}
+nav [aria-current=true]{border-color:#28594f;color:var(--ink);font-weight:600}
+article,dialog{background:#fffef9f5;border:1px solid var(--line);border-radius:13px;padding:clamp(20px,4vw,40px);box-shadow:0 12px 45px #243f3410;color:inherit}
+.row,footer{justify-content:space-between}
+time,small,footer{font-size:13px;color:var(--muted)}
+textarea{width:100%;resize:vertical;min-height:37vh;margin:24px 0 14px;border:1px solid var(--line);border-radius:7px;padding:14px 18px;background:transparent;outline:none;font-size:17px;line-height:2}
+#list{margin:15px 0 22px}
+.noteRow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.entry{text-align:left;flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:17px 4px}
+.editAction{font-size:14px;color:#28594f;padding:10px 8px}
+.editAction svg{width:16px;height:16px}
+#editError{color:#a2402f;font-size:14px}
+#editError:not(:empty){margin-bottom:14px}
+#editText{min-height:30vh}
+.entry span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.entry svg{grid-area:1/2/3/3}
+#notice{margin-top:15px}
+dialog{width:min(92vw,720px);max-height:80vh}
+dialog::backdrop{background:#122f2955}
+#full{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:20px;font-size:17px;line-height:2}
+@media(max-width:760px){
+#art{width:100%;height:43svh;mask-image:linear-gradient(black 45%,transparent 78%)}
+#gate{margin:0;align-items:start;padding:clamp(148px,31svh,290px) 0 65px}
+form{width:min(86%,390px)}
+header{padding:24px 6vw}
+.brand{font-size:20px;gap:8px;letter-spacing:2px}
+.brand svg{width:37px;height:35px}
+h1{font-size:31px}.sub{margin:5px 0 23px}
+.field{margin-bottom:17px;height:50px}
+.inside #art{width:100%}
+#account{gap:4px}#desk{margin-top:20px;padding-inline:14px}
+.row{flex-wrap:wrap;gap:6px}
+}
+</style>
+<canvas id="art" aria-hidden="true"></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 50 44"><circle cx="34" cy="10" r="5.5" fill="#bd5840" stroke="none"/><path d="M3 32Q12 24 19 8Q23 20 34 29M22 29L31 18Q37 26 47 31M5 36Q15 32 25 36T45 36M14 41Q21 39 29 42"/></svg>山间手记</div>
+<div id="account" hidden><span id="identity"></span><button id="logout">退出</button></div>
+</header>
+<main id="gate">
+<form id="signin">
+<h1>欢迎回来</h1>
+<p class="sub">登录后，继续书写你的手记。</p>
+<label for="email">邮箱账号</label>
+<div class="field"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg><input id="email" type="email" autocomplete="username" placeholder="请输入邮箱地址" required></div>
+<label for="password">密码</label>
+<div class="field"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg><input id="password" type="password" autocomplete="current-password" required placeholder="请输入密码"><button type="button" id="eye" aria-label="显示密码"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3L21 21" style="display:none"/></svg></button></div>
+<label class="remember"><input type="checkbox" id="remember">记住邮箱</label>
+<button class="primary" id="login"><span>登录</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<p id="error" role="alert"></p>
+</form>
+</main>
+<main id="desk" hidden>
+<nav aria-label="笔记"><button id="write">写笔记</button><button id="todayTab">今日笔记</button><button id="historyTab">历史笔记</button></nav>
+<article id="editor">
+<div class="row"><h2>新笔记</h2><time id="today"></time></div>
+<textarea id="content" aria-label="笔记正文" placeholder="此刻，想记下些什么？"></textarea>
+<div class="row"><small id="count">0 字</small><button class="primary" id="save" disabled>保存笔记</button></div>
+</article>
+<article id="archive" hidden>
+<div class="row"><h2 id="listTitle">历史笔记</h2><small id="total"></small></div>
+<div id="list" aria-live="polite"></div>
+<footer><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></footer>
+</article>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="reader" aria-labelledby="readerTitle">
+<div class="row"><h2 id="readerTitle">笔记详情</h2><button id="close">关闭 ×</button></div>
+<time id="date"></time>
+<div id="detail"><p id="full"></p><div style="text-align:right;margin-top:24px"><button class="primary" id="edit">编辑笔记</button></div></div>
+<div id="editing" hidden>
+<textarea id="editText" aria-label="修改笔记正文"></textarea>
+<p id="editError" role="alert"></p>
+<div class="row"><small id="editCount"></small><div><button id="cancelEdit">取消</button> <button class="primary" id="saveEdit">保存修改</button></div></div>
+</div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function paint(){
+ const canvas=$('art'),c=canvas.getContext('2d');
+ canvas.width=1800;canvas.height=1900;c.scale(2,2);
+ let seed=78;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ function line(points,color,w=1,fill=false){
+ c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+ c.strokeStyle=c.fillStyle=color;c.lineWidth=w;fill?c.fill():c.stroke()
+ }
+ function dot(x,y,r,col,h=r){c.beginPath();c.ellipse(x,y,r,h,0,0,7);c.fillStyle=col;c.fill()}
+ const sky=c.createLinearGradient(0,0,0,950);
+ ['#f7f4ea','#eeeadd','#f7f4e9','#d6e0d7','#faf8f1'].forEach((v,i)=>sky.addColorStop(i/4,v));
+ c.fillStyle=sky;c.fillRect(0,0,900,950);
+ dot(481,272,48,'#d87454',48*canvas.clientWidth/canvas.clientHeight*950/900);
+ for(let i=0;i<350;i++)dot(rand()*900,210+rand()*300,rand()*170,'#fffefa10',rand()*4);
+ function pine(x,y,s,col){
+ line([[x,y],[x+s*.05,y-s]],col,s*.033);
+ for(let j=0;j<26;j++){
+ const t=rand()*.82,a=x+.05*s*(1-t),b=y-s+t*s,d=(rand()-.5)*s*(.1+t*.72);
+ line([[a,b],[a+d,b+s*.12],[a+d*.45,b+s*.065],[a,b+s*.09]],col,1,true)
+ }}
+ function ridge(base,amp,col,fade,trees=0){
+ let y=0,dy=0;
+ for(let x=0;x<902;x+=.65){
+ dy=dy*.86+(rand()-.5)*1.55;y=y*.96+dy;
+ const k=x/100,i=Math.floor(k),t=k-i;
+ const top=base[i]+(base[i+1]-base[i])*t+amp*(y+6*Math.sin(x/11)+9*Math.sin(x/24));
+ const g=c.createLinearGradient(0,top,0,fade);
+ g.addColorStop(0,col);g.addColorStop(1,'#f7f5ed00');
+ c.fillStyle=g;c.fillRect(x,top,1,Math.max(0,fade-top));
+ if(trees&&rand()<.36)pine(x,top+4,rand()*trees+3,col);
+ }}
+ ridge([325,297,365,343,414,376,321,359,272,320,300],.8,'#a6b8ad',520);
+ ridge([380,405,449,397,450,420,385,401,359,406,390],.55,'#829f97',555);
+ ridge([285,370,421,475,522,538,475,460,433,460,460],.9,'#527e78',610,9);
+ ridge([420,459,498,560,579,565,537,501,474,499,510],.38,'#39665f',626,17);
+ for(let i=0;i<1600;i++)dot(rand()*900,610+rand()*340,rand()*53,'#668f8418',rand()*.9);
+ for(const [x,y,s] of [[313,254,1],[347,236,.75],[371,248,.55],[330,271,.48],[392,226,.4]]){
+ line([[x-10*s,y-5*s],[x-4*s,y-4*s],[x,y],[x+4*s,y-6*s],[x+10*s,y-9*s]],'#364c45',1.6*s)}
+ const ink='#233e37';
+ line([[395,704],[421,708],[463,707],[480,702],[470,711],[408,712]],ink,1,true);
+ dot(433,684,3.5,ink);line([[426,705],[431,687],[436,687],[443,706]],ink,1,true);
+ line([[409,720],[445,683]],ink,1.5);
+ for(let i=0;i<32;i++)dot(439+(rand()-.5)*70,714+rand()*15,rand()*18,'#34554844',.6);
+ ridge([524,605,645,701,790,908,1080,1080,1080,1080,1080],.45,'#224f4a',840,43);
+ ridge([665,733,815,894,1030,1080,1080,1080,1080,1080,1080],.64,'#133c38',1140,72);
+ for(let i=0;i<90;i++){let x=rand()*390;pine(x,744+x*.69+rand()*105,27+rand()*119,'#123832cf')}
+ const pixels=c.getImageData(0,0,1800,1900);
+ for(let i=0;i<pixels.data.length;i+=4){let n=(rand()-.5)*17;for(let j=0;j<3;j++)pixels.data[i+j]+=n}
+ c.putImageData(pixels,0,0)
+}
+paint();
+let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paint,220)});
+const base='https://qjrxfjvxhiwteqajapjp.supabase.co';
+const apikey='sb_publishable_ryALikf9QRC2viSyPB4-ow_-f2cJmIs';
+const size=10;
+let session=null,page=1,busy=false,tab='write',selected=null,loadedDay=null;
+function storage(store,key,value){
+ try{const s=window[store];if(value===undefined)return s.getItem(key);
+ if(value===null)s.removeItem(key);else s.setItem(key,value)}catch{}
+}
+function rememberSession(data){
+ session=data;
+ storage('sessionStorage','shanjian.session',data?JSON.stringify(data):null)
+}
+async function request(path,body,token,method=body?'POST':'GET'){
+ const headers={apikey};
+ if(token)headers.Authorization='Bearer '+token;
+ if(body)headers['Content-Type']='application/json';
+ else headers.Prefer='count=exact';
+ if(method==='PATCH')headers.Prefer='return=representation';
+ let res;
+ try{res=await fetch(base+path,{headers,method,body:JSON.stringify(body),signal:AbortSignal.timeout(20000)})}
+ catch{throw Error('连接失败，请检查网络后重试。')}
+ if(!res.ok){
+ const err=Error(res.status===429?'请求过于频繁，请稍后再试。':path.endsWith('=password')&&res.status===400?'邮箱或密码错误，或邮箱尚未验证。':'请求失败，请稍后重试。');
+ err.status=res.status;throw err
+ }
+ return res
+}
+async function notes(query,body,method){
+ const send=()=>request('/rest/v1/notes'+query,body,session.access_token,method);
+ try{return await send()}
+ catch(e){if(e.status!==401)throw e}
+ try{
+ const r=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
+ rememberSession(await r.json())
+ }catch(e){
+ if([400,401,403].includes(e.status)){
+ const draft=$('content').value;
+ if(draft)storage('sessionStorage','draft.'+session.user.id,draft);
+ if(editChanged())storage('sessionStorage','edit.'+session.user.id,JSON.stringify({selected,text:$('editText').value,tab,page}));
+ leave();$('error').textContent='登录已过期，请重新登录。'
+ }
+ throw e
+ }
+ return send()
+}
+function lock(value){
+ busy=value;
+ for(const id of ['write','todayTab','historyTab','logout','login','cancelEdit','close'])$(id).disabled=value;
+ $('content').readOnly=$('editText').readOnly=value;counter();editCounter()
+}
+function counter(){
+ $('count').textContent=Array.from($('content').value.trim()).length+' 字';
+ $('save').disabled=busy||!$('content').value.trim()
+}
+function view(name){
+ tab=name;
+ const writing=tab==='write';
+ $('editor').hidden=!writing;$('archive').hidden=writing;
+ for(const id of ['write','todayTab','historyTab'])$(id).setAttribute('aria-current',id===tab);
+ if(!writing)$('listTitle').textContent=$(tab).textContent;
+ $('notice').textContent='';
+ $('today').textContent=new Date().toLocaleDateString('zh-CN',{dateStyle:'long'})
+}
+function enter(){
+ document.body.classList.add('inside');$('gate').hidden=true;$('desk').hidden=$('account').hidden=false;
+ $('identity').textContent=session.user.email;
+ $('content').value=storage('sessionStorage','draft.'+session.user.id)||'';
+ storage('sessionStorage','draft.'+session.user.id,null);
+ view('write');counter();
+ const key='edit.'+session.user.id;
+ const pending=storage('sessionStorage',key);
+ if(pending){
+   storage('sessionStorage',key,null);
+   const draft=JSON.parse(pending);
+   page=draft.page;
+   view(draft.tab);
+   openNote(draft.selected,true,draft.text);
+   $('editError').textContent='已恢复未保存的修改，请核对后保存。'
+ }
+}
+function leave(){
+ closeNote();
+ rememberSession(null);document.body.classList.remove('inside');
+ $('desk').hidden=$('account').hidden=true;$('gate').hidden=false;
+ for(const id of ['identity','list','full','error','date','total','page','notice'])$(id).textContent='';
+ $('content').value='';$('email').value=storage('localStorage','shanjian.email')||'';
+ $('remember').checked=!!$('email').value
+}
+$('eye').onclick=()=>{
+ const show=$('password').type==='password';
+ $('password').type=show?'text':'password';
+ $('slash').style.display=show?'':'none';
+ $('eye').setAttribute('aria-label',show?'隐藏密码':'显示密码')
+};
+$('signin').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ lock(true);$('login').firstElementChild.textContent='登录中…';$('error').textContent='';
+ const email=$('email').value.trim();
+ try{
+ const res=await request('/auth/v1/token?grant_type=password',{email,password:$('password').value});
+ rememberSession(await res.json());
+ storage('localStorage','shanjian.email',$('remember').checked?email:null);
+ $('password').value='';if($('password').type==='text')$('eye').click();
+ enter()
+ }catch(err){$('error').textContent=err.message}
+ finally{lock(false);$('login').firstElementChild.textContent='登录'}
+};
+$('logout').onclick=async()=>{
+ if($('content').value.trim()&&!confirm('退出会舍弃未保存的笔记，确定退出吗？'))return;
+ const token=session.access_token;leave();
+ try{await request('/auth/v1/logout?scope=local',{},token)}
+ catch(e){if(!session&&e.status!==401)$('error').textContent='已在本页退出，服务器未确认注销。'}
+};
+function editChanged(){
+ return selected && !$('editing').hidden && $('editText').value!==selected.content
+}
+function editCounter(){
+ const text=$('editText').value.trim();
+ $('editCount').textContent=Array.from(text).length+' 字';
+ $('saveEdit').disabled=busy||!text||!editChanged()
+}
+function openNote(note,editing=false,text=note.content){
+ selected=note;
+ $('date').textContent=new Date(note.created_at).toLocaleString('zh-CN',{dateStyle:'medium',timeStyle:'short'});
+ $('readerTitle').textContent=editing?'编辑笔记':'笔记详情';
+ $('detail').hidden=editing;
+ $('editing').hidden=!editing;
+ $('full').textContent=note.content;
+ $('editText').value=text;
+ $('editError').textContent='';
+ editCounter();
+ if(!$('reader').open)$('reader').showModal();
+ $('reader').scrollTop=0;
+ if(editing)$('editText').focus()
+}
+function closeNote(){
+ $('reader').close();
+ selected=null;
+ $('editText').value='';
+ $('full').textContent='';
+ $('editError').textContent=''
+}
+function dismiss(){
+ if(busy||(editChanged()&&!confirm('放弃未保存的修改吗？')))return;
+ closeNote();
+ checkDay();
+ if(!$('list').childElementCount)load(page)
+}
+$('reader').oncancel=e=>{e.preventDefault();dismiss()};
+$('cancelEdit').onclick=$('close').onclick=dismiss;
+$('edit').onclick=()=>openNote(selected,true);
+$('editText').oninput=editCounter;
+$('saveEdit').onclick=async()=>{
+ if(busy||!editChanged()||!$('editText').value.trim())return;
+ lock(true);
+ $('saveEdit').textContent='保存中…';
+ $('editError').textContent='';
+ try{
+   const params=new URLSearchParams({id:'eq.'+selected.id,user_id:'eq.'+session.user.id,select:'id'});
+   const res=await notes('?'+params,{content:$('editText').value},'PATCH');
+   const updated=await res.json();
+   if(updated.length!==1||updated[0].id!==selected.id)throw Error('笔记不存在或无权修改，请刷新列表后重试。')
+ }catch(e){
+   if(selected)$('editError').textContent=e.message;
+   return
+ }finally{lock(false);$('saveEdit').textContent='保存修改'}
+ closeNote();
+ await load(page,tab,true)
+};
+function item(note){
+ const row=document.createElement('div'),btn=document.createElement('button'),span=document.createElement('span'),time=document.createElement('time');
+ row.className='noteRow';
+ btn.className='entry';span.textContent=note.content.trim().split('\n',1)[0]||'空白笔记';
+ time.textContent=new Date(note.created_at).toLocaleString('zh-CN',{dateStyle:'medium',timeStyle:'short'});
+ btn.innerHTML='<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+ btn.append(span,time);
+ btn.onclick=()=>openNote(note);
+ const edit=document.createElement('button');
+ edit.className='editAction';
+ edit.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>编辑';
+ edit.onclick=()=>openNote(note,true);
+ row.append(btn,edit);
+ return row
+}
+// 用两个本地零点界定日期，兼容夏令时切换。
+function localDay(){
+ const start=new Date();
+ start.setHours(0,0,0,0);
+ const end=new Date(start);
+ end.setDate(end.getDate()+1);
+ return [start.toISOString(),end.toISOString()]
+}
+function checkDay(){
+ if(!session||busy||$('reader').open||document.hidden)return;
+ if(tab==='todayTab'&&loadedDay!==localDay()[0])load(1);
+ if(tab==='write')$('today').textContent=new Date().toLocaleDateString('zh-CN',{dateStyle:'long'})
+}
+document.addEventListener('visibilitychange',checkDay);
+setInterval(checkDay,30000);
+async function load(n,name=tab,saved=false){
+ if(busy)return;
+ lock(true);view(name);$('list').textContent='正在读取…';
+ $('prev').disabled=$('next').disabled=true;$('page').textContent=$('total').textContent='';
+ try{
+ const params=new URLSearchParams({select:'id,content,created_at',user_id:'eq.'+session.user.id,order:'created_at.desc,id.desc',limit:size});
+ if(tab==='todayTab'){
+   const [start,end]=localDay();
+   if(start!==loadedDay)n=1;
+   loadedDay=start;
+   params.append('created_at','gte.'+start);
+   params.append('created_at','lt.'+end)
+ }
+ params.set('offset',(n-1)*size);
+ const res=await notes('?'+params);
+ const rows=await res.json(),total=Number(res.headers.get('content-range')?.split('/')[1]);
+ const pages=Math.max(1,Math.ceil(total/size));
+ if(n>pages){lock(false);return await load(pages,tab,saved)}
+ page=n;$('total').textContent='共 '+total+' 篇';
+ $('list').replaceChildren(...rows.map(item));
+ if(!rows.length)$('list').textContent=tab==='todayTab'?'今天还没有笔记，去写下第一篇吧。':'还没有笔记，去写下第一篇吧。';
+ $('page').textContent=page+' / '+pages;
+ $('prev').disabled=page<=1;$('next').disabled=page>=pages;
+ if(saved){$('notice').style.color='var(--ink)';$('notice').textContent='笔记已保存。'}
+ }catch(e){$('list').textContent=(saved?'已保存，但列表读取失败。':'')+e.message;
+ const retry=document.createElement('button');retry.textContent='重新加载';retry.onclick=()=>load(n);$('list').append(retry)}
+ finally{lock(false)}
+}
+$('save').onclick=async()=>{
+ const content=$('content').value;
+ if(!content.trim()||busy)return;
+ lock(true);$('save').textContent='保存中…';$('notice').textContent='';
+ try{await notes('',{content});$('content').value=''}
+ catch(e){$('notice').style.color='';$('notice').textContent='未能确认保存。'+e.message;return}
+ finally{lock(false);$('save').textContent='保存笔记'}
+ await load(1,'historyTab',true)
+};
+$('content').oninput=counter;
+$('write').onclick=()=>{view('write');$('content').focus()};
+$('todayTab').onclick=()=>load(1,'todayTab');
+$('historyTab').onclick=()=>load(1,'historyTab');
+$('prev').onclick=()=>load(page-1);$('next').onclick=()=>load(page+1);
+window.onbeforeunload=e=>{if($('content').value.trim()||editChanged()){e.preventDefault();e.returnValue=true}};
+try{session=JSON.parse(storage('sessionStorage','shanjian.session'))}catch{}
+if(session?.user?.id&&session.access_token)enter();else leave();
+</script>
+</html>
